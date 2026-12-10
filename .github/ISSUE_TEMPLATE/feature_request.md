@@ -1,4 +1,3 @@
-
 ---
 name: Feature Request
 about: Mengusulkan fitur baru atau pengembangan fitur KasirKita
