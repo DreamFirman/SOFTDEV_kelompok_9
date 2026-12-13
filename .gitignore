@@ -18,3 +18,9 @@ npm-debug.log*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Gradle
+.gradle/
+
+# Java keystore
+*.jks
