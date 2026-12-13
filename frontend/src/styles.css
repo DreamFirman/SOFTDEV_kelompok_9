@@ -277,3 +277,140 @@
     padding: 12px 22px;
     border-radius: 8px;
 }
+
+
+/* =================================
+   AUTHENTICATION COMPONENTS
+================================= */
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+    width: 100%;
+}
+
+.auth-field > label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #45414a;
+}
+
+.auth-input-wrapper {
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1.5px solid #ddd9d6;
+    border-radius: 12px;
+    padding: 0 14px;
+    color: #77716e;
+    background: #fff;
+}
+
+.auth-input-wrapper:focus-within {
+    border-color: var(--orange);
+}
+
+.auth-input-wrapper.has-error {
+    border-color: #dc2626;
+}
+
+.auth-input-wrapper input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 14px;
+    color: #171717;
+}
+
+.auth-input-wrapper input::placeholder {
+    color: #aaa5a2;
+}
+
+.auth-error {
+    color: #dc2626;
+    font-size: 11px;
+}
+
+.password-input-container {
+    position: relative;
+    width: 100%;
+}
+
+.password-input-container .auth-field {
+    margin-bottom: 18px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 13px;
+    top: 34px;
+    border: 0;
+    background: transparent;
+    color: #77716e;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-button {
+    min-height: 50px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.auth-button:disabled {
+    opacity: 0.6;
+}
+
+.auth-link {
+    border: 0;
+    background: transparent;
+    color: var(--orange);
+    font-weight: 700;
+    padding: 0;
+    cursor: pointer;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+.auth-spinner {
+    animation: auth-spin 1s linear infinite;
+}
+
+@keyframes auth-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Register page */
+.login-form .auth-field:first-of-type {
+    margin-top: 5px;
+}
+
+.login-form .auth-field > label {
+    margin-bottom: 0;
+}
+
+@media (max-width: 760px) {
+    .auth-input-wrapper {
+        min-height: 48px;
+    }
+
+    .auth-field {
+        margin-bottom: 14px;
+    }
+
+    .auth-button {
+        min-height: 48px;
+    }
+}

@@ -1,5 +1,7 @@
 ﻿import CategoryPage from "./pages/CategoryPage";
 import ReportPage from "./pages/ReportPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 import ScanIcon from "./components/ScanIcon";
 import Toast from "./components/Toast";
 import Logo from "./components/Logo";
@@ -1009,8 +1011,21 @@ const heading=(title,sub)=><div className="heading">
 </label>
 </div><div className="form-row"><label>Harga jual (Rp)<input required min="1" type="number" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/></label><label>Stok<input required min="0" type="number" value={form.stock} onChange={e=>setForm({...form,stock:e.target.value})}/></label></div><button className="primary full">Simpan Produk</button></form></div>}</div>;
 
- if(page==='Login')return <div className="login"><section className="login-art"><Logo/><div className="hero"><div className="hero-leaf">ðŸŒ¿</div><div className="bags"><div className="bag chicken">ðŸ”</div><div className="bag cow">ðŸ„</div><div className="bag fish">ðŸŸ</div></div><div className="grass"></div></div><p className="tagline">Pakan Berkualitas<br/>untuk Peternakan yang Sehat</p></section><section className="login-side"><form onSubmit={login} className="login-form"><h1>Login</h1><p>Masuk ke akun KasirKita</p><label className="login-input"><UserRound/><input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email atau Username" autoComplete="username"/></label><label className="login-input"><LockKeyhole/><input type={showPass?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" autoComplete="current-password"/><button type="button" className="icon-btn" onClick={()=>setShowPass(!showPass)}>{showPass?<EyeOff/>:<Eye/>}</button></label><button className="primary full login-submit">LOGIN</button><small className="login-hint">Prototype tampilan â€” gunakan isian apa saja untuk masuk.</small></form></section><Toast message={toast} close={()=>setToast('')}/></div>;
+if (page === 'Register') {
+    return (
+        <RegisterPage
+            onLogin={() => setPage('Login')}
+        />
+    );
+}
 
+if (page === 'Login') {
+    return (
+        <LoginPage
+            onRegister={() => setPage('Register')}
+        />
+    );
+}
 
 // Menyimpan kategori baru atau hasil edit
 async function saveCategory(e) {
