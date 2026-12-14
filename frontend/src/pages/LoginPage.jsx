@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Mail } from 'lucide-react';
 
 import Logo from '../components/Logo';
