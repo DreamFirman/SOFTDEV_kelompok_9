@@ -1,13 +1,18 @@
-
 import React, { useState } from 'react';
 import { UserRound, Mail } from 'lucide-react';
+
 import Logo from '../components/Logo';
 import AuthInput from '../components/auth/AuthInput';
 import PasswordInput from '../components/auth/PasswordInput';
 import AuthButton from '../components/auth/AuthButton';
-import { validateRegister } from '../utils/authValidation';
 
-export default function RegisterPage({ onLogin }) {
+import { validateRegister } from '../utils/authValidation';
+import { registerUser } from '../services/authService';
+
+export default function RegisterPage({
+    onLogin,
+    onRegisterSuccess
+}) {
     const [values, setValues] = useState({
         name: '',
         email: '',
@@ -16,6 +21,9 @@ export default function RegisterPage({ onLogin }) {
     });
 
     const [errors, setErrors] = useState({});
+    const [serverError, setServerError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
+    const [loading, setLoading] = useState(false);
 
     function handleChange(e) {
         const { name, value } = e.target;
@@ -24,20 +32,64 @@ export default function RegisterPage({ onLogin }) {
             ...prev,
             [name]: value,
         }));
+
+        setServerError('');
+        setSuccessMessage('');
     }
 
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
-        const validationErrors = validateRegister(values);
-        setErrors(validationErrors);
+       const validationErrors = validateRegister(values);
+setErrors(validationErrors);
+setServerError('');
+setSuccessMessage('');
+
+if (Object.keys(validationErrors).length > 0) {
+    return;
+}
+
+        setServerError('');
+        setSuccessMessage('');
 
         if (Object.keys(validationErrors).length > 0) {
             return;
         }
 
-        // Integrasi API registrasi akan ditambahkan setelah kontrak backend disepakati.
-        alert('Validasi registrasi berhasil. Integrasi backend belum tersedia.');
+        try {
+            setLoading(true);
+
+            const result = await registerUser({
+                name: values.name.trim(),
+                email: values.email.trim(),
+                password: values.password,
+            });
+
+            const registeredUser =
+                result.user || result.data?.user;
+
+            if (registeredUser) {
+                onRegisterSuccess?.(registeredUser);
+            } else {
+                setSuccessMessage(
+                    result.message || 'Registrasi berhasil. Silakan login.'
+                );
+            }
+
+            setValues({
+                name: '',
+                email: '',
+                password: '',
+                confirmPassword: '',
+            });
+
+            setErrors({});
+
+        } catch (error) {
+            setServerError(error.message);
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -47,11 +99,13 @@ export default function RegisterPage({ onLogin }) {
 
                 <div className="hero">
                     <div className="hero-leaf">🌿</div>
+
                     <div className="bags">
                         <div className="bag chicken">🐔</div>
                         <div className="bag cow">🐄</div>
                         <div className="bag fish">🐟</div>
                     </div>
+
                     <div className="grass"></div>
                 </div>
 
@@ -63,7 +117,11 @@ export default function RegisterPage({ onLogin }) {
             </section>
 
             <section className="login-side">
-                <form className="login-form" onSubmit={handleSubmit} noValidate>
+                <form
+                    className="login-form"
+                    onSubmit={handleSubmit}
+                    noValidate
+                >
                     <h1>Buat Akun</h1>
                     <p>Daftar akun baru KasirKita</p>
 
@@ -108,7 +166,35 @@ export default function RegisterPage({ onLogin }) {
                         autoComplete="new-password"
                     />
 
-                    <AuthButton>DAFTAR</AuthButton>
+                    {serverError && (
+                        <p
+                            role="alert"
+                            style={{
+                                color: '#b42318',
+                                fontSize: '13px',
+                                marginTop: '8px'
+                            }}
+                        >
+                            {serverError}
+                        </p>
+                    )}
+
+                    {successMessage && (
+                        <p
+                            role="status"
+                            style={{
+                                color: '#16803c',
+                                fontSize: '13px',
+                                marginTop: '8px'
+                            }}
+                        >
+                            {successMessage}
+                        </p>
+                    )}
+
+                    <AuthButton loading={loading}>
+                        DAFTAR
+                    </AuthButton>
 
                     <small className="login-hint">
                         Sudah memiliki akun?{' '}
