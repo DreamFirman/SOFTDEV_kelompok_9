@@ -30,7 +30,10 @@ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fa
 
 
 export default function App(){
- const [page,setPage]=useState('Login'),[active,setActive]=useState('Dashboard'),[user,setUser]=useState('Admin');
+const [page,setPage]=useState('Login'),
+    [active,setActive]=useState('Dashboard'),
+    [user,setUser]=useState(''),
+    [userRole,setUserRole]=useState('');
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[showPass,setShowPass]=useState(false);
  //produk
 const [products, setProducts] = useState([]);
@@ -953,7 +956,7 @@ const heading=(title,sub)=><div className="heading">
     }}
 />
 
- </label><div className="top-actions"><button className="icon-btn" onClick={()=>notify('Tidak ada notifikasi baru.')}><Bell/></button><button className="profile-btn" onClick={()=>setProfile(!profile)}><span className="avatar"><CircleUserRound/></span><b>{user}</b><ChevronDown size={18}/></button>{profile&&<div className="profile-menu"><b>{user}</b><small>Administrator</small><button onClick={()=>{setPage('Login');setCart([]);setProfile(false)}}><LogOut size={16}/> Keluar</button></div>}</div></header>;
+ </label><div className="top-actions"><button className="icon-btn" onClick={()=>notify('Tidak ada notifikasi baru.')}><Bell/></button><button className="profile-btn" onClick={()=>setProfile(!profile)}><span className="avatar"><CircleUserRound/></span><b>{user}</b><ChevronDown size={18}/></button>{profile&&<div className="profile-menu"><b>{user}</b><small>{userRole || 'Pengguna'}</small><button onClick={()=>{setPage('Login');setCart([]);setProfile(false)}}><LogOut size={16}/> Keluar</button></div>}</div></header>;
  const shell=content=><div className="shell">{sidebar}<div className="main">{topbar}<main className="content">{content}</main></div><Toast message={toast} close={()=>setToast('')}/>{modal&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setModal(false)}>
     <form className="modal" onSubmit={saveProduct}><div className="modal-title"><div><h2>{editId?'Edit Produk':'Tambah Produk'}</h2><p>Lengkapi informasi produk toko</p></div><button type="button" className="icon-btn" onClick={()=>setModal(false)}><X/></button></div>
     <label>Nama produk<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}
@@ -1015,6 +1018,21 @@ if (page === 'Register') {
     return (
         <RegisterPage
             onLogin={() => setPage('Login')}
+            onRegisterSuccess={(registeredUser) => {
+                const displayName =
+                    registeredUser.nama ||
+                    registeredUser.name ||
+                    registeredUser.email;
+
+                setUser(displayName);
+                setUserRole(
+                    authenticatedUser.nama_role ||
+                    authenticatedUser.role ||
+                    'Pengguna'
+                );
+                go('Dashboard');
+                notify('Registrasi berhasil.');
+            }}
         />
     );
 }
@@ -1023,6 +1041,16 @@ if (page === 'Login') {
     return (
         <LoginPage
             onRegister={() => setPage('Register')}
+            onLoginSuccess={(authenticatedUser) => {
+                const displayName =
+                    authenticatedUser.nama ||
+                    authenticatedUser.name ||
+                    authenticatedUser.email;
+
+                setUser(displayName);
+                go('Dashboard');
+                notify('Berhasil masuk ke KasirKita.');
+            }}
         />
     );
 }
