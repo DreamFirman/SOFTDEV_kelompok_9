@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { UserRound, Mail } from 'lucide-react';
 
 import Logo from '../components/Logo';
@@ -41,9 +41,9 @@ export default function RegisterPage({
         e.preventDefault();
 
        const validationErrors = validateRegister(values);
-setErrors(validationErrors);
-setServerError('');
-setSuccessMessage('');
+            setErrors(validationErrors);
+            setServerError('');
+            setSuccessMessage('');
 
 if (Object.keys(validationErrors).length > 0) {
     return;

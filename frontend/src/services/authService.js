@@ -21,7 +21,7 @@ async function request(endpoint, options = {}) {
 
     const responseText = await response.text();
 
-    let result = {};
+    let result;
 
     try {
         result = responseText ? JSON.parse(responseText) : {};

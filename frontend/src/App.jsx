@@ -1,30 +1,26 @@
-﻿import CategoryPage from "./pages/CategoryPage";
-import ReportPage from "./pages/ReportPage";
-import LoginPage from "./pages/LoginPage";
+﻿import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ScanIcon from "./components/ScanIcon";
 import Toast from "./components/Toast";
 import Logo from "./components/Logo";
 import ProductPic from "./components/ProductPic";
 import API_BASE_URL from "./services/api";
-import React, {useEffect, useMemo, useState} from 'react';
-import {Home, ShoppingBag, Package, Folder, Users, Truck, Boxes, ChartColumn, Settings, Search, Bell, ChevronDown, LockKeyhole, UserRound, Eye, EyeOff, Plus, Minus, Trash2, X, ArrowLeft, CreditCard, Banknote, WalletCards, CheckCircle2, LogOut, Leaf, CircleUserRound} from 'lucide-react';
-import {ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip} from 'recharts';
 
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+
+import {
+    Home, ShoppingBag, Package, Folder, Users, Truck, Boxes,
+    ChartColumn, Settings, Search, Bell, ChevronDown,
+    Plus, Minus, Trash2, X, ArrowLeft,
+    CreditCard, Banknote, WalletCards, LogOut, CircleUserRound
+} from 'lucide-react';
+
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const ReportPage = lazy(() => import('./pages/ReportPage'));
+const SalesChart = lazy(() => import('./components/SalesChart'));
 const categories = ['Semua', 'Pakan', 'Vitamin', 'Obat', 'Peralatan'];
-const starter=[
-{id:1,name:'CP-511',category:'Pakan',price:365000,stock:18,unit:'karung',emoji:'ðŸ”'},
-{id:2,name:'Bolt Kucing',category:'Vitamin',price:52000,stock:24,unit:'pak',emoji:'ðŸ±'},
-{id:3,name:'Milet Putih',category:'Burung',price:18000,stock:35,unit:'kg',emoji:'ðŸ¦'},
-{id:4,name:'SF-F8',category:'Sapi',price:275000,stock:12,unit:'karung',emoji:'ðŸ„'},
-{id:5,name:'Takari',category:'Ikan',price:12000,stock:28,unit:'pak',emoji:'ðŸŸ'},
-{id:6,name:'B-Complex',category:'Vitamin',price:42000,stock:15,unit:'botol',emoji:'ðŸ§´'},
-{id:7,name:'Pakan Ayam Petelur',category:'Pakan',price:315000,stock:9,unit:'karung',emoji:'ðŸ“'},
-{id:8,name:'Pelet Ikan Apung',category:'Ikan',price:22500,stock:42,unit:'kg',emoji:'ðŸ '}];
 const nav=[['Dashboard',Home],['Kasir',ShoppingBag],['Produk',Package],['Kategori',Folder],['Supplier',Users],['Pelanggan',Users],['Pembelian',Truck],['Stok',Boxes],['Laporan',ChartColumn],['Pengaturan',Settings]];
 const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-
 
 
 
@@ -34,7 +30,6 @@ const [page,setPage]=useState('Login'),
     [active,setActive]=useState('Dashboard'),
     [user,setUser]=useState(''),
     [userRole,setUserRole]=useState('');
- const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[showPass,setShowPass]=useState(false);
  //produk
 const [products, setProducts] = useState([]);
 const [imageFile, setImageFile] = useState(null);
@@ -478,8 +473,7 @@ if (salesResponse.ok && salesData.success) {
     }
 }
 
- function login(e){e.preventDefault();if(!email.trim()||!password.trim())return notify('Masukkan email/username dan password.');setUser(email.includes('@')?email.split('@')[0]:email);go('Dashboard');notify('Berhasil masuk ke KasirKita.')}
- function newProduct(p=null){
+function newProduct(p=null){
     setEditId(p?.id??null);
     setForm(p?{
             name:p.name,
@@ -704,6 +698,17 @@ const addPurchaseItem = () => {
     setSelectedProduct('');
     setPurchaseQty(1);
     setPurchasePrice('');
+};
+
+// Menghapus produk dari daftar pembelian
+const removePurchaseItem = (productId) => {
+    setPurchaseItems(prev =>
+        prev.filter(
+            item => String(item.id_produk) !== String(productId)
+        )
+    );
+
+    notify('Produk berhasil dihapus dari daftar pembelian.');
 };
 
 // Menghitung total pembelian
@@ -957,7 +962,13 @@ const heading=(title,sub)=><div className="heading">
 />
 
  </label><div className="top-actions"><button className="icon-btn" onClick={()=>notify('Tidak ada notifikasi baru.')}><Bell/></button><button className="profile-btn" onClick={()=>setProfile(!profile)}><span className="avatar"><CircleUserRound/></span><b>{user}</b><ChevronDown size={18}/></button>{profile&&<div className="profile-menu"><b>{user}</b><small>{userRole || 'Pengguna'}</small><button onClick={()=>{setPage('Login');setCart([]);setProfile(false)}}><LogOut size={16}/> Keluar</button></div>}</div></header>;
- const shell=content=><div className="shell">{sidebar}<div className="main">{topbar}<main className="content">{content}</main></div><Toast message={toast} close={()=>setToast('')}/>{modal&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setModal(false)}>
+ const shell=content=><div className="shell">{sidebar}<div className="main">{topbar}
+ <main className="content">
+    <Suspense fallback={<div className="panel">Memuat halaman...</div>}>
+        {content}
+    </Suspense>
+</main>
+ </div><Toast message={toast} close={()=>setToast('')}/>{modal&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setModal(false)}>
     <form className="modal" onSubmit={saveProduct}><div className="modal-title"><div><h2>{editId?'Edit Produk':'Tambah Produk'}</h2><p>Lengkapi informasi produk toko</p></div><button type="button" className="icon-btn" onClick={()=>setModal(false)}><X/></button></div>
     <label>Nama produk<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}
     placeholder="Contoh: Pakan Ayam CP-511"/>
@@ -1026,8 +1037,8 @@ if (page === 'Register') {
 
                 setUser(displayName);
                 setUserRole(
-                    authenticatedUser.nama_role ||
-                    authenticatedUser.role ||
+                    registeredUser.nama_role ||
+                    registeredUser.role ||
                     'Pengguna'
                 );
                 go('Dashboard');
@@ -1350,7 +1361,9 @@ const data = chartDays.map(day => {
 });
 content=<>{heading('Dashboard','Ringkasan aktivitas toko hari ini')}<div className="metrics">
     {metrics.map(([label,value,detail,I,tone])=><article className="metric" key={label}><span className={'metric-icon '+tone}><I/></span><div><small>{label}</small><strong>{value}</strong><em>{detail}</em></div></article>)}</div><div className="dash-grid"><section className="panel chart-panel"><div className="panel-head"><div><h2>Grafik Penjualan</h2><p>Ringkasan penjualan selama 7 hari terakhir</p></div><span className="badge">
-    Data Aktual</span></div><div className="chart-total"><small>Total penjualan tersimpan</small><b>{money(allSales)}</b></div><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data} margin={{top:10,right:10,left:0,bottom:0}}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ff6500" stopOpacity=".25"/><stop offset="100%" stopColor="#ff6500" stopOpacity=".02"/></linearGradient></defs><CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#e9e6e4"/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:'#85818a',fontSize:12}}/><YAxis axisLine={false} tickLine={false} tick={{fill:'#85818a',fontSize:11}} tickFormatter={v=>v+'k'} width={43}/><Tooltip formatter={v=>['Rp'+(v*1000).toLocaleString('id-ID'),'Penjualan']}/><Area type="monotone" dataKey="total" stroke="#ff6500" strokeWidth={3} fill="url(#fill)"/></AreaChart></ResponsiveContainer></div><small className="footnote">
+    Data Aktual</span></div><div className="chart-total"><small>Total penjualan tersimpan</small><b>{money(allSales)}</b></div>
+   <SalesChart data={data} />
+   <small className="footnote">
         Grafik berdasarkan transaksi penjualan 7 hari terakhir.</small></section><section className="panel stock-panel"><div className="panel-head"><div><h2>Stok Menipis</h2><p>Perlu diperiksa</p></div><button className="text-btn" onClick={()=>go('Stok')}>Lihat semua</button></div>{products.filter(p=>p.stock<=10).length?products.filter(p=>p.stock<=10).slice(0,5).map(p=><div className="stock-row" key={p.id}>
             <ProductPic p={p}/><div><b>{p.name}</b><small>{p.category}</small></div><span>{p.stock} {p.unit}</span></div>):<div className="empty">Semua stok aman.</div>}</section></div><section className="panel recent"><div className="panel-head"><div><h2>Transaksi Terbaru</h2><p>Riwayat transaksi kasir</p></div><button className="text-btn" onClick={()=>go('Laporan')}>Lihat laporan</button></div>{sales.length?<div className="table-wrap"><table><thead><tr><th>No. Transaksi</th><th>Waktu</th><th>Metode</th><th>Total</th></tr></thead><tbody>{sales.slice(0,5).map(s=><tr key={s.id}><td>{s.id}</td><td>{s.date}</td><td>{s.method}</td><td className="price">{money(s.total)}</td></tr>)}</tbody></table></div>:<div className="empty">Belum ada transaksi. <button className="primary small" onClick={()=>go('Kasir')}>Buka Kasir</button></div>}</section></>;
 

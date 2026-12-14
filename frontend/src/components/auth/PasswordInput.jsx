@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import AuthInput from './AuthInput';
 
