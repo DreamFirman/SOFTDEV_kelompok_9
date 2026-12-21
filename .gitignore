@@ -24,3 +24,9 @@ Thumbs.db
 
 # Java keystore
 *.jks
+
+# Temporary backend review files
+backend/server.js.backup
+auth-reference-review.txt
+backend/auth-source-review.txt
+database-structure.txt
