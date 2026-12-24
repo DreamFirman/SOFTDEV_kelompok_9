@@ -3,25 +3,33 @@ const MAX_NAME_LENGTH = 100;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_BYTES = 72;
 const MAX_EMAIL_LENGTH = 100;
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 
-// Batas password mengikuti kapasitas input bcrypt pada backend (maksimal 72 byte UTF-8).
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Menghitung ukuran password berdasarkan byte UTF-8.
 function passwordByteLength(password) {
     return new TextEncoder().encode(password).length;
 }
 
-function validateEmail(email) {
+// Memvalidasi format dan panjang email.
+function isValidEmail(email) {
     return email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email);
 }
 
 export function validateLogin(values) {
     const errors = {};
-    const email = typeof values.email === 'string' ? values.email.trim() : '';
-    const password = typeof values.password === 'string' ? values.password : '';
+
+    const email = typeof values.email === 'string'
+        ? values.email.trim()
+        : '';
+
+    const password = typeof values.password === 'string'
+        ? values.password
+        : '';
 
     if (!email) {
         errors.email = 'Email wajib diisi.';
-    } else if (!validateEmail(email)) {
+    } else if (!isValidEmail(email)) {
         errors.email = 'Format email tidak valid atau melebihi 100 karakter.';
     }
 
@@ -36,13 +44,24 @@ export function validateLogin(values) {
 
 export function validateRegister(values) {
     const errors = {};
-    const name = typeof values.name === 'string' ? values.name.trim() : '';
-    const email = typeof values.email === 'string' ? values.email.trim() : '';
-    const password = typeof values.password === 'string' ? values.password : '';
+
+    const name = typeof values.name === 'string'
+        ? values.name.trim()
+        : '';
+
+    const email = typeof values.email === 'string'
+        ? values.email.trim()
+        : '';
+
+    const password = typeof values.password === 'string'
+        ? values.password
+        : '';
+
     const confirmPassword = typeof values.confirmPassword === 'string'
         ? values.confirmPassword
         : '';
 
+    // Validasi nama.
     if (!name) {
         errors.name = 'Nama lengkap wajib diisi.';
     } else if (name.length < MIN_NAME_LENGTH) {
@@ -51,12 +70,14 @@ export function validateRegister(values) {
         errors.name = 'Nama maksimal 100 karakter.';
     }
 
+    // Validasi email.
     if (!email) {
         errors.email = 'Email wajib diisi.';
-    } else if (!validateEmail(email)) {
+    } else if (!isValidEmail(email)) {
         errors.email = 'Format email tidak valid atau melebihi 100 karakter.';
     }
 
+    // Validasi password.
     if (!password) {
         errors.password = 'Password wajib diisi.';
     } else if (password.length < MIN_PASSWORD_LENGTH) {
@@ -65,6 +86,7 @@ export function validateRegister(values) {
         errors.password = 'Password tidak boleh melebihi 72 byte.';
     }
 
+    // Validasi konfirmasi password.
     if (!confirmPassword) {
         errors.confirmPassword = 'Konfirmasi password wajib diisi.';
     } else if (password !== confirmPassword) {
