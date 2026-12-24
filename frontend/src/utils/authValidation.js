@@ -1,15 +1,42 @@
+const MIN_NAME_LENGTH = 3;
+const MAX_NAME_LENGTH = 100;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_BYTES = 72;
+const MAX_EMAIL_LENGTH = 100;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Menghitung ukuran password berdasarkan byte UTF-8.
+function passwordByteLength(password) {
+    return new TextEncoder().encode(password).length;
+}
+
+// Memvalidasi format dan panjang email.
+function isValidEmail(email) {
+    return email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email);
+}
 
 export function validateLogin(values) {
     const errors = {};
 
-    if (!values.email?.trim()) {
+    const email = typeof values.email === 'string'
+        ? values.email.trim()
+        : '';
+
+    const password = typeof values.password === 'string'
+        ? values.password
+        : '';
+
+    if (!email) {
         errors.email = 'Email wajib diisi.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-        errors.email = 'Format email tidak valid.';
+    } else if (!isValidEmail(email)) {
+        errors.email = 'Format email tidak valid atau melebihi 100 karakter.';
     }
 
-    if (!values.password) {
+    if (!password) {
         errors.password = 'Password wajib diisi.';
+    } else if (passwordByteLength(password) > MAX_PASSWORD_BYTES) {
+        errors.password = 'Password tidak boleh melebihi 72 byte.';
     }
 
     return errors;
@@ -18,27 +45,51 @@ export function validateLogin(values) {
 export function validateRegister(values) {
     const errors = {};
 
-    if (!values.name?.trim()) {
+    const name = typeof values.name === 'string'
+        ? values.name.trim()
+        : '';
+
+    const email = typeof values.email === 'string'
+        ? values.email.trim()
+        : '';
+
+    const password = typeof values.password === 'string'
+        ? values.password
+        : '';
+
+    const confirmPassword = typeof values.confirmPassword === 'string'
+        ? values.confirmPassword
+        : '';
+
+    // Validasi nama.
+    if (!name) {
         errors.name = 'Nama lengkap wajib diisi.';
-    } else if (values.name.trim().length < 3) {
+    } else if (name.length < MIN_NAME_LENGTH) {
         errors.name = 'Nama minimal 3 karakter.';
+    } else if (name.length > MAX_NAME_LENGTH) {
+        errors.name = 'Nama maksimal 100 karakter.';
     }
 
-    if (!values.email?.trim()) {
+    // Validasi email.
+    if (!email) {
         errors.email = 'Email wajib diisi.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-        errors.email = 'Format email tidak valid.';
+    } else if (!isValidEmail(email)) {
+        errors.email = 'Format email tidak valid atau melebihi 100 karakter.';
     }
 
-    if (!values.password) {
+    // Validasi password.
+    if (!password) {
         errors.password = 'Password wajib diisi.';
-    } else if (values.password.length < 8) {
+    } else if (password.length < MIN_PASSWORD_LENGTH) {
         errors.password = 'Password minimal 8 karakter.';
+    } else if (passwordByteLength(password) > MAX_PASSWORD_BYTES) {
+        errors.password = 'Password tidak boleh melebihi 72 byte.';
     }
 
-    if (!values.confirmPassword) {
+    // Validasi konfirmasi password.
+    if (!confirmPassword) {
         errors.confirmPassword = 'Konfirmasi password wajib diisi.';
-    } else if (values.password !== values.confirmPassword) {
+    } else if (password !== confirmPassword) {
         errors.confirmPassword = 'Konfirmasi password tidak sama.';
     }
 
